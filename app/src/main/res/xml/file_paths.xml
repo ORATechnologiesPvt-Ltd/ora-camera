@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path name="cache" path="." />
+    <external-cache-path name="ext_cache" path="." />
+    <external-media-path name="media" path="." />
+    <external-files-path name="files" path="." />
+</paths>

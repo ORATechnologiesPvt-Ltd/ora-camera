@@ -1,0 +1,11 @@
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="ora_bg">#101113</color>
+    <color name="ora_surface">#1A1B1E</color>
+    <color name="ora_accent">#FF9F0A</color>
+    <color name="ora_accent_dim">#33FF9F0A</color>
+    <color name="ora_text">#F2F2F4</color>
+    <color name="ora_text_secondary">#9A9AA0</color>
+    <color name="ic_launcher_background">#101113</color>
+</resources>

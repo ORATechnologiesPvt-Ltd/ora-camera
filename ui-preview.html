@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>ORA CAMERA - UI Preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:#0b0c0f;color:#f2f2f4;font-family:Inter,system-ui,sans-serif;padding:20px 14px 40px;}
+  h1{font-size:20px;margin:0 0 4px;text-align:center;letter-spacing:.02em}
+  .sub{color:#9a9aa0;font-size:13px;text-align:center;margin:0 0 22px;line-height:1.45}
+  .grid{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+  .option{width:320px}
+  .label{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+  .num{width:28px;height:28px;border-radius:50%;background:#fff;color:#111;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;flex:0 0 28px}
+  .name{font-weight:700;font-size:15px}
+  .mood{font-size:12px;color:#9a9aa0;margin-top:2px}
+  .phone{width:300px;height:640px;border-radius:36px;border:6px solid #2a2b30;background:#000;overflow:hidden;position:relative;box-shadow:0 18px 50px rgba(0,0,0,.45);margin:0 auto}
+  .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:28px;background:#000;border-radius:0 0 16px 16px;z-index:5}
+  .status{height:44px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 22px 6px;font-size:11px;font-weight:600;color:#fff;position:relative;z-index:2}
+  .screen{position:absolute;inset:0;display:flex;flex-direction:column}
+  /* shared camera bits */
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:8px 18px 10px;position:relative;z-index:2}
+  .iconbtn{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;background:rgba(255,255,255,.10);color:#fff;backdrop-filter:blur(4px)}
+  .topcenter{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:6px 12px;border-radius:20px}
+  .viewfinder{flex:1;position:relative;margin:0 10px;border-radius:18px;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+  .vf-grid{position:absolute;inset:0;opacity:.18;background:
+    linear-gradient(#fff,#fff) 33.33% 0/1px 100% no-repeat,
+    linear-gradient(#fff,#fff) 66.66% 0/1px 100% no-repeat,
+    linear-gradient(#fff,#fff) 0 33.33%/100% 1px no-repeat,
+    linear-gradient(#fff,#fff) 0 66.66%/100% 1px no-repeat}
+  .vf-subject{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:150px;height:200px;border-radius:60px 60px 40px 40px;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.04));filter:blur(.2px)}
+  .vf-subject:before{content:'';position:absolute;top:-38px;left:50%;transform:translateX(-50%);width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.16)}
+  .focusbox{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:86px;height:86px;border:1.5px solid #ffd166;border-radius:4px}
+  .focusbox:before,.focusbox:after{content:'';position:absolute;background:#ffd166}
+  .focusbox:before{width:10px;height:1.5px;top:50%;left:50%;transform:translate(-50%,-50%)}
+  .focusbox:after{width:1.5px;height:10px;top:50%;left:50%;transform:translate(-50%,-50%)}
+  .ev{position:absolute;right:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;font-size:10px;font-weight:600}
+  .ev .bar{width:3px;height:120px;border-radius:3px;background:rgba(255,255,255,.25);position:relative}
+  .ev .bar:after{content:'';position:absolute;left:-4px;top:45%;width:11px;height:11px;border-radius:50%;background:#ffd166}
+  .zoomrow{display:flex;gap:8px;justify-content:center;padding:10px 0 6px;position:relative;z-index:2}
+  .zp{min-width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+  .modes{display:flex;gap:18px;justify-content:center;align-items:center;padding:8px 10px 4px;font-size:11px;font-weight:600;letter-spacing:.04em;overflow:hidden}
+  .modes span{white-space:nowrap;opacity:.55}
+  .modes .active{opacity:1;font-weight:700}
+  .bottom{padding:10px 20px 22px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2}
+  .thumb{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#6a7a6a,#2e3a2e);border:2px solid rgba(255,255,255,.25)}
+  .shutter{width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .shutter .inner{width:60px;height:60px;border-radius:50%;}
+  .switchcam{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px}
+  .probar{display:flex;justify-content:space-around;padding:6px 14px 0;font-size:10px;color:#cfcfd2}
+  .probar .k{display:block;color:#8a8a90;font-size:9px;letter-spacing:.06em;margin-bottom:2px}
+  .probar .v{font-weight:700;font-size:12px}
+
+  /* Variant A */
+  .a .screen{background:#101113}
+  .a .viewfinder{background:linear-gradient(180deg,#5a6a5e 0%,#3d4a42 35%,#2a332e 100%)}
+  .a .topcenter{background:rgba(255,159,10,.16);color:#FF9F0A}
+  .a .zp{background:rgba(255,255,255,.10);color:#fff}
+  .a .zp.active{background:#FF9F0A;color:#111}
+  .a .modes .active{color:#FF9F0A}
+  .a .shutter{border:3px solid #FF9F0A}
+  .a .shutter .inner{background:#fff}
+  .a .switchcam{background:rgba(255,255,255,.10);color:#fff}
+  .a .probar .v{color:#FF9F0A}
+
+  /* Variant B */
+  .b .screen{background:#050607}
+  .b .viewfinder{background:linear-gradient(180deg,#4f6368 0%,#34474c 35%,#1f2c30 100%)}
+  .b .topcenter{background:rgba(67,217,197,.14);color:#43D9C5}
+  .b .zp{background:rgba(255,255,255,.08);color:#e8e8ea}
+  .b .zp.active{background:#43D9C5;color:#06221e}
+  .b .modes .active{color:#43D9C5}
+  .b .shutter{border:3px solid #fff}
+  .b .shutter .inner{background:#43D9C5}
+  .b .switchcam{background:rgba(255,255,255,.08);color:#fff}
+  .b .probar .v{color:#43D9C5}
+  .b .focusbox{border-color:#43D9C5}
+  .b .focusbox:before,.b .focusbox:after{background:#43D9C5}
+  .b .ev .bar:after{background:#43D9C5}
+
+  /* Variant C */
+  .c .screen{background:#16181a}
+  .c .viewfinder{background:linear-gradient(180deg,#606a5a 0%,#424a3d 35%,#2b3228 100%)}
+  .c .topcenter{background:rgba(186,255,92,.14);color:#BAFF5C}
+  .c .zp{background:rgba(255,255,255,.10);color:#fff}
+  .c .zp.active{background:#BAFF5C;color:#1a220a}
+  .c .modes .active{color:#BAFF5C}
+  .c .shutter{border:3px solid #BAFF5C}
+  .c .shutter .inner{background:#fff}
+  .c .switchcam{background:rgba(255,255,255,.10);color:#fff}
+  .c .probar .v{color:#BAFF5C}
+  .c .focusbox{border-color:#BAFF5C}
+  .c .focusbox:before,.c .focusbox:after{background:#BAFF5C}
+  .c .ev .bar:after{background:#BAFF5C}
+
+  .note{max-width:980px;margin:22px auto 0;color:#9a9aa0;font-size:12px;line-height:1.6;text-align:center}
+  .note b{color:#f2f2f4}
+</style>
+</head>
+<body>
+  <h1>ORA CAMERA — UI Design Pick</h1>
+  <p class="sub">Main camera screen ke 3 pro directions. Sab me real controls honge: zoom, modes, shutter, gallery, camera switch, PRO readout.<br/>Jo pasand aaye uska number bolo (mix bhi bol sakte ho).</p>
+
+  <div class="grid">
+    <!-- A -->
+    <div class="option">
+      <div class="label"><div class="num">1</div><div><div class="name">Pro Dark + Amber</div><div class="mood">Clean professional, orange accent (iPhone-Pro feel), high clarity</div></div></div>
+      <div class="phone a"><div class="notch"></div><div class="screen">
+        <div class="status"><span>9:41</span><span>5G · 84%</span></div>
+        <div class="topbar">
+          <div class="iconbtn">⚡</div>
+          <div class="topcenter">HDR AUTO</div>
+          <div class="iconbtn">⚙</div>
+        </div>
+        <div class="viewfinder">
+          <div class="vf-grid"></div><div class="vf-subject"></div><div class="focusbox"></div>
+          <div class="ev"><span>+2</span><div class="bar"></div><span>-2</span></div>
+        </div>
+        <div class="zoomrow"><div class="zp">0.6</div><div class="zp active">1x</div><div class="zp">2</div><div class="zp">5</div></div>
+        <div class="modes"><span>NIGHT</span><span>PORTRAIT</span><span class="active">PHOTO</span><span>VIDEO</span><span>PRO</span></div>
+        <div class="probar"><div><span class="k">ISO</span><span class="v">100</span></div><div><span class="k">S</span><span class="v">1/250</span></div><div><span class="k">WB</span><span class="v">5600K</span></div><div><span class="k">EV</span><span class="v">0.0</span></div></div>
+        <div class="bottom"><div class="thumb"></div><div class="shutter"><div class="inner"></div></div><div class="switchcam">⟳</div></div>
+      </div></div>
+    </div>
+
+    <!-- B -->
+    <div class="option">
+      <div class="label"><div class="num">2</div><div><div class="name">Stealth Studio + Teal</div><div class="mood">Pure black studio look, teal accent, calm & modern</div></div></div>
+      <div class="phone b"><div class="notch"></div><div class="screen">
+        <div class="status"><span>9:41</span><span>5G · 84%</span></div>
+        <div class="topbar">
+          <div class="iconbtn">⚡</div>
+          <div class="topcenter">NATURAL</div>
+          <div class="iconbtn">⚙</div>
+        </div>
+        <div class="viewfinder">
+          <div class="vf-grid"></div><div class="vf-subject"></div><div class="focusbox"></div>
+          <div class="ev"><span>+2</span><div class="bar"></div><span>-2</span></div>
+        </div>
+        <div class="zoomrow"><div class="zp">0.6</div><div class="zp active">1x</div><div class="zp">2</div><div class="zp">5</div></div>
+        <div class="modes"><span>NIGHT</span><span>PORTRAIT</span><span class="active">PHOTO</span><span>VIDEO</span><span>PRO</span></div>
+        <div class="probar"><div><span class="k">ISO</span><span class="v">100</span></div><div><span class="k">S</span><span class="v">1/250</span></div><div><span class="k">WB</span><span class="v">5600K</span></div><div><span class="k">EV</span><span class="v">0.0</span></div></div>
+        <div class="bottom"><div class="thumb"></div><div class="shutter"><div class="inner"></div></div><div class="switchcam">⟳</div></div>
+      </div></div>
+    </div>
+
+    <!-- C -->
+    <div class="option">
+      <div class="label"><div class="num">3</div><div><div class="name">Field Pro + Lime</div><div class="mood">Tactical dark gray, lime accent, bold readable controls</div></div></div>
+      <div class="phone c"><div class="notch"></div><div class="screen">
+        <div class="status"><span>9:41</span><span>5G · 84%</span></div>
+        <div class="topbar">
+          <div class="iconbtn">⚡</div>
+          <div class="topcenter">HDR AUTO</div>
+          <div class="iconbtn">⚙</div>
+        </div>
+        <div class="viewfinder">
+          <div class="vf-grid"></div><div class="vf-subject"></div><div class="focusbox"></div>
+          <div class="ev"><span>+2</span><div class="bar"></div><span>-2</span></div>
+        </div>
+        <div class="zoomrow"><div class="zp">0.6</div><div class="zp active">1x</div><div class="zp">2</div><div class="zp">5</div></div>
+        <div class="modes"><span>NIGHT</span><span>PORTRAIT</span><span class="active">PHOTO</span><span>VIDEO</span><span>PRO</span></div>
+        <div class="probar"><div><span class="k">ISO</span><span class="v">100</span></div><div><span class="k">S</span><span class="v">1/250</span></div><div><span class="k">WB</span><span class="v">5600K</span></div><div><span class="k">EV</span><span class="v">0.0</span></div></div>
+        <div class="bottom"><div class="thumb"></div><div class="shutter"><div class="inner"></div></div><div class="switchcam">⟳</div></div>
+      </div></div>
+    </div>
+  </div>
+
+  <p class="note"><b>Note:</b> Ye sirf main camera screen ka look preview hai. Final app me PRO controls (ISO/Shutter/WB/Focus/EV), video modes, gallery, settings, RAW/HDR indicators — sab real aur device capability ke hisaab se kaam karenge. Fake 120FPS/zoom claim nahi hoga.</p>
+</body>
+</html>
