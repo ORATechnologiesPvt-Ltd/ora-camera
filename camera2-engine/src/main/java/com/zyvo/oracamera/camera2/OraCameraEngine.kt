@@ -383,9 +383,10 @@ class OraCameraEngine(private val context: Context) {
                 builder.set(CaptureRequest.SENSOR_EXPOSURE_TIME, shutter.coerceInRange(capabilities.exposureRange))
             }
             val fd = manualFocus
-            if (fd != null && capabilities.focusDistanceRange != null) {
+            val focusRange = capabilities.focusDistanceRange
+            if (fd != null && focusRange != null) {
                 builder.set(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_OFF)
-                builder.set(CaptureRequest.LENS_FOCUS_DISTANCE, fd.coerceIn(capabilities.focusDistanceRange.lower, capabilities.focusDistanceRange.upper))
+                builder.set(CaptureRequest.LENS_FOCUS_DISTANCE, fd.coerceIn(focusRange.lower, focusRange.upper))
             }
         }
 

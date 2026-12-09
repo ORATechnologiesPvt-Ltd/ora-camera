@@ -11,6 +11,7 @@ object NativeImagingEngine {
         } catch (_: Throwable) {
             false
         }
+        return loaded
     }
 
     external fun nativeVersion(): String

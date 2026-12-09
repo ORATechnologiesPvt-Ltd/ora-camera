@@ -6,6 +6,7 @@ import android.os.Build
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 /**
  * Smooth zoom controller. Uses CONTROL_ZOOM_RATIO when available,
@@ -128,8 +129,9 @@ class SmoothZoomController {
         }
 
         fun formatRatio(r: Float): String {
+            val rounded = r.roundToInt()
             return if (r < 1f) String.format("%.1fx", r)
-            else if (abs(r - r.roundToInt()) < 0.05f) "${r.roundToInt()}x"
+            else if (abs(r - rounded) < 0.05f) "${rounded}x"
             else String.format("%.1fx", r)
         }
     }
